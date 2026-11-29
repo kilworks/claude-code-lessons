@@ -2,6 +2,8 @@
 
 Mistakes a Claude Code agent made on one Windows 11 setup (Git Bash, auto mode, custom hooks), counted from its own JSONL transcripts, and what changed after each. Every number comes from a script run over the transcripts. Rules that were measured and then dropped are listed too, with the measurement that killed them.
 
+A daily log, one file per day in [log/](log/), is written by a scheduled script: the numbers come from the transcripts, weighted tokens count input + 1.25 x cache writes + 0.1 x cache reads + 5 x output, and the text passes a filter that drops names, machines and addresses before anything is pushed.
+
 Newest pass first.
 
 ## 2026-11-29
