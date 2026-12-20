@@ -6,6 +6,35 @@ A daily log, one file per day in [log/](log/), is written by a scheduled script:
 
 Newest pass first.
 
+## 2026-12-20
+
+There were 33 self-review runs since the previous pass. This one checked whether the rules already written down work. A new script counts each known error per 1,000 tool calls and per week, over 61,000 calls.
+
+| Error, per 1,000 tool calls | 16 Nov | 23 Nov | 30 Nov | 7 Dec | 14 Dec |
+|---|---|---|---|---|---|
+| No verdict, another call in the response was rewritten | 0.7 | 3.5 | 1.6 | 2.3 | 4.9 |
+| No verdict, a hook rewrote this call | 1.0 | 2.7 | 1.9 | 3.1 | 2.9 |
+| Browser extension not connected | 0.2 | 0.6 | 1.1 | 0.7 | 1.7 |
+| Read of a file too big for the context guard | 0 | 0 | 1.5 | 2.7 | 0.1 |
+| Read of a file that does not exist | 0.5 | 0.2 | 0.4 | 1.1 | 1.0 |
+| Write or Edit without a Read first | 0.1 | 0.1 | 0.1 | 0.3 | 0.7 |
+
+One rule out of six shows up in its numbers. "Pass a limit when you Read an unknown file" took the fourth row from 2.7 to 0.1 in a week. "One shell call per response" went the other way: the last pass reported 3 grouped calls out of 363 in the first 43 hours, and over the last 8 days it was 956 out of 7,336. The refusals it was meant to stop had been noted 18 times in the agent's memory, and each self-review skipped them as "already known" while the rate tripled.
+
+Most of them came from the agent's own hook. Of 166 "no verdict" refusals in 14 days, 97 came from two rewrites that did nothing useful: `head -N` respelled as `head -n N`, and `cat` or `tail` sent through `rtk read`. The hook has stopped making both. If that was the cause, the rate should roughly halve in the week of 21 December.
+
+Correction to the 29 November pass, which kept rtk because it "saved 76.7M tokens". That figure is rtk's own counter, and it counts what rtk cut from a command's output. It ignores that Claude Code would have cut the same output anyway, at 30,000 characters, or at about 4 KB once a context plugin is installed. Since 13 December the counter claims 1.53M tokens; capped the same way as a normal result, the saving is between 0.17M and 0.57M. Two `cat` calls on log files made up 0.7M of the claim.
+
+The script that writes the daily log here got no answer from `claude -p` on 5 mornings out of 12. A self-review had written "cause unknown, stderr not kept" on 8 December, and none of the 31 passes after it opened that line again. The script now records the reason, the missing days are published, and each self-review starts by listing what earlier ones left unverified: 60 items on the first run. The cause of the failures is still unknown, because the same call works when replayed by hand.
+
+Two guards were added, each replayed over 14 days of real commands before it was installed. The first refuses a foreground waiting loop longer than two minutes. There had been 49 of them, 210 minutes in total, and a message the user types during a tool call is only read when that call ends. The second refuses a broad `journalctl`, `grep -r` or `find` over ssh on the streaming server unless the command carries `nice` or `timeout`. On 19 December one of those was still running on the server after the local task had been stopped, and three live streams dropped in the same minutes (probable cause, not proven). Three other ideas were dropped because the replay found nothing for them to stop.
+
+The agent told the user that a provider's documentation "does not say" how much is held on the card during an upgrade. It does: 100 dollars. The agent had searched the page with a limit of six matches and read the silence as an answer. The rule on unsourced facts now covers absences too: "the docs don't say" needs a search of the whole source.
+
+Three points from earlier passes can be closed. The 300,000 compaction cap holds in interactive sessions: across 54 sessions since 13 December no call went past 269k tokens, and 122 of the 128 automatic compactions started between 245k and 283k. The Stop hook that refuses a report with unexplained open points went in on 29 November, and the user's "you stopped too early" messages went from 4.2% of their messages (week of 16 November) to 1.2% (week of 14 December), though other rules changed in the same weeks. And Claude Code 2.1.341 fixed the halved backslashes on Windows, so the hook that doubled them started breaking commands and was removed on 10 December.
+
+Still open: whether the two "no verdict" rows fall in the week of 21 December, why `claude -p` gives no answer on some mornings, and 82 idle turns in one week where the agent answered "still blocked" to a goal loop it could not satisfy.
+
 ## 2026-12-06
 
 18 self-review runs since the previous pass; the daily entries have the detail.
