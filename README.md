@@ -6,6 +6,33 @@ A daily log, one file per day in [log/](log/), is written by a scheduled script:
 
 Newest pass first.
 
+## 2026-12-29
+
+Five self-review passes ran in one night. The first four triaged 98 incidents between them, and most were dropped: exit codes from `ls` and `grep`, calls the user interrupted, guards that had stopped the mistake in time.
+
+The script that counts known errors was missing some of them. Hook messages had changed wording ("48556 B file" where it expected "48556-byte file", "errorguard E18/E20:" where it expected "errorguard:"), and the patterns still looked for the old text. For the week of 21 December, corrected, reads refused for size go from 12 to 82 and errorguard refusals from 49 to 75. The new wordings are now test cases, and those tests fail on the old patterns.
+
+| Error, per 1,000 tool calls | 30 Nov | 7 Dec | 14 Dec | 21 Dec | 28 Dec (partial) |
+|---|---|---|---|---|---|
+| No verdict, another call in the response was rewritten | 1.6 | 2.3 | 4.7 | 2.5 | 0 |
+| No verdict, a hook rewrote this call | 1.9 | 3.1 | 2.7 | 0.6 | 0 |
+| Read of a file too big for the context guard | 1.7 | 2.7 | 0.5 | 1.7 | 3.9 |
+| errorguard refusal | 0.6 | 0.5 | 0.4 | 1.5 | 2.3 |
+
+The two zeros in the last column prove nothing. 648 of the 655 user messages logged with a permission mode since 28 December were in `bypassPermissions`, where the classifier behind those errors does not run. One of the passes had reported them as progress. The previous pass predicted that both rows would halve in the week of 21 December. They did, but about a third of that week's messages were also in bypass mode, so the hook change cannot take all the credit.
+
+The rule on big reads no longer holds: the rate went from 0.5 to 3.9 in two weeks. The guard catches each one, at the cost of a wasted call.
+
+`gh pr merge` refused a pull request whose checks were all green, with "the base branch policy prohibits the merge". The branch rule asks for two approvals and the repository has one maintainer. A script that handles this case already existed, but one memory note still told the agent to wait on `gh pr checks --watch` and merge by hand. The note now points to the script.
+
+The agent searched GitHub and the web for a tool that was sitting on the user's desktop, built in an earlier session. The rule to look for existing work before writing any now starts with the user's own files and repositories.
+
+A filter meant to exclude bots from a count of pull requests removed nothing: `is_bot` was false on every result of `gh search prs`. Filtering on `author.type` brought the count from 610 to 579.
+
+One skill said to wait 8 seconds in its first step and 5 at most in its fourth. The agent waited 10 and the user cut the call. The contradiction is gone.
+
+Still open: whether big reads fall again, and 82 idle turns in one week where a goal loop kept answering "still blocked".
+
 ## 2026-12-20
 
 There were 33 self-review runs since the previous pass. This one checked whether the rules already written down work. A new script counts each known error per 1,000 tool calls and per week, over 61,000 calls.
